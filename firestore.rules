@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWorldId(w) {
+      return w in ['forest', 'crystal', 'city', 'infinite'];
+    }
+
+    function isValidPlayerProgress(data, userId) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.level is int && data.level >= 1 && data.level <= 999 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 1000000000 &&
+        data.gold is int && data.gold >= 0 && data.gold <= 1000000000000 &&
+        data.echoEnergy is int && data.echoEnergy >= 0 && data.echoEnergy <= 1000000000000 &&
+        data.blueShards is int && data.blueShards >= 0 && data.blueShards <= 1000000000 &&
+        data.amberShards is int && data.amberShards >= 0 && data.amberShards <= 1000000000 &&
+        data.chests is int && data.chests >= 0 && data.chests <= 1000000 &&
+        data.runeStones is int && data.runeStones >= 0 && data.runeStones <= 1000000 &&
+        data.powerLevel is int && data.powerLevel >= 1 && data.powerLevel <= 500 &&
+        data.rangeLevel is int && data.rangeLevel >= 1 && data.rangeLevel <= 500 &&
+        data.speedLevel is int && data.speedLevel >= 1 && data.speedLevel <= 500 &&
+        data.luckLevel is int && data.luckLevel >= 1 && data.luckLevel <= 500 &&
+        data.currentWorldId is string && isValidWorldId(data.currentWorldId) &&
+        data.unlockedWorlds is list && data.unlockedWorlds.size() >= 1 && data.unlockedWorlds.size() <= 4 &&
+        data.unlockedWorlds.hasOnly(['forest', 'crystal', 'city', 'infinite']) &&
+        data.totalEchoes is int && data.totalEchoes >= 0 && data.totalEchoes <= 1000000000 &&
+        data.totalDiscoveries is int && data.totalDiscoveries >= 0 && data.totalDiscoveries <= 1000000000 &&
+        data.chestsOpened is int && data.chestsOpened >= 0 && data.chestsOpened <= 100000000 &&
+        data.forestDiscovered is int && data.forestDiscovered >= 0 && data.forestDiscovered <= 100000000 &&
+        data.crystalDiscovered is int && data.crystalDiscovered >= 0 && data.crystalDiscovered <= 100000000 &&
+        data.cityDiscovered is int && data.cityDiscovered >= 0 && data.cityDiscovered <= 100000000 &&
+        data.infiniteDiscovered is int && data.infiniteDiscovered >= 0 && data.infiniteDiscovered <= 100000000 &&
+        data.claimedAchievements is list && data.claimedAchievements.size() <= 20 &&
+        (data.claimedAchievements.size() == 0 || data.claimedAchievements[0] is string) &&
+        data.pendingIdleEnergy is int && data.pendingIdleEnergy >= 0 && data.pendingIdleEnergy <= 1000000000 &&
+        data.lastActiveEpochMs is int && data.lastActiveEpochMs >= 0 && data.lastActiveEpochMs <= 9999999999999 &&
+        data.boostExpiresEpochMs is int && data.boostExpiresEpochMs >= 0 && data.boostExpiresEpochMs <= 9999999999999 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'level', 'xp', 'gold', 'echoEnergy',
+          'blueShards', 'amberShards', 'chests', 'runeStones',
+          'powerLevel', 'rangeLevel', 'speedLevel', 'luckLevel',
+          'currentWorldId', 'unlockedWorlds',
+          'totalEchoes', 'totalDiscoveries', 'chestsOpened',
+          'forestDiscovered', 'crystalDiscovered', 'cityDiscovered', 'infiniteDiscovered',
+          'claimedAchievements', 'pendingIdleEnergy', 'lastActiveEpochMs', 'boostExpiresEpochMs',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'level', 'xp', 'gold', 'echoEnergy',
+          'blueShards', 'amberShards', 'chests', 'runeStones',
+          'powerLevel', 'rangeLevel', 'speedLevel', 'luckLevel',
+          'currentWorldId', 'unlockedWorlds',
+          'totalEchoes', 'totalDiscoveries', 'chestsOpened',
+          'forestDiscovered', 'crystalDiscovered', 'cityDiscovered', 'infiniteDiscovered',
+          'claimedAchievements', 'pendingIdleEnergy', 'lastActiveEpochMs', 'boostExpiresEpochMs',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidPlayerProgress(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidPlayerProgress(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'level', 'xp', 'gold', 'echoEnergy',
+          'blueShards', 'amberShards', 'chests', 'runeStones',
+          'powerLevel', 'rangeLevel', 'speedLevel', 'luckLevel',
+          'currentWorldId', 'unlockedWorlds',
+          'totalEchoes', 'totalDiscoveries', 'chestsOpened',
+          'forestDiscovered', 'crystalDiscovered', 'cityDiscovered', 'infiniteDiscovered',
+          'claimedAchievements', 'pendingIdleEnergy', 'lastActiveEpochMs', 'boostExpiresEpochMs',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+  }
+}

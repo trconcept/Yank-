@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "PlayerProgress": {
+      "title": "PlayerProgress",
+      "description": "Persistent player profile, currencies, upgrades, inventory, worlds, achievements, and offline idle earnings for Yankı.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID owning this save." },
+        "displayName": { "type": "string", "description": "Player explorer display name." },
+        "level": { "type": "integer", "description": "Explorer level (1-999)." },
+        "xp": { "type": "integer", "description": "Current explorer XP." },
+        "gold": { "type": "integer", "description": "Gold coins currency." },
+        "echoEnergy": { "type": "integer", "description": "Primary purple echo energy crystal currency." },
+        "blueShards": { "type": "integer", "description": "Blue cavern crystal shards in inventory." },
+        "amberShards": { "type": "integer", "description": "Rare amber crystal shards in inventory." },
+        "chests": { "type": "integer", "description": "Unopened treasure chests in inventory." },
+        "runeStones": { "type": "integer", "description": "Ancient rune stones usable for 2x echo boost." },
+        "powerLevel": { "type": "integer", "description": "Echo Power upgrade level." },
+        "rangeLevel": { "type": "integer", "description": "Echo Range upgrade level." },
+        "speedLevel": { "type": "integer", "description": "Idle Production Speed upgrade level." },
+        "luckLevel": { "type": "integer", "description": "Discovery Luck upgrade level." },
+        "currentWorldId": {
+          "type": "string",
+          "enum": ["forest", "crystal", "city", "infinite"],
+          "description": "Currently active exploration world."
+        },
+        "unlockedWorlds": {
+          "type": "array",
+          "description": "List of unlocked world identifiers (max 4)."
+        },
+        "totalEchoes": { "type": "integer", "description": "Lifetime echo pulses sent." },
+        "totalDiscoveries": { "type": "integer", "description": "Lifetime hidden objects discovered." },
+        "chestsOpened": { "type": "integer", "description": "Lifetime treasure chests opened." },
+        "forestDiscovered": { "type": "integer", "description": "Discoveries in Sessiz Orman." },
+        "crystalDiscovered": { "type": "integer", "description": "Discoveries in Kristal Mağaraları." },
+        "cityDiscovered": { "type": "integer", "description": "Discoveries in Kayıp Şehir." },
+        "infiniteDiscovered": { "type": "integer", "description": "Discoveries in Sonsuz Yankı." },
+        "claimedAchievements": {
+          "type": "array",
+          "description": "Achievement IDs whose rewards were claimed (max 20)."
+        },
+        "pendingIdleEnergy": { "type": "integer", "description": "Unclaimed idle energy stored in vault." },
+        "lastActiveEpochMs": { "type": "integer", "description": "Epoch milliseconds of last active session save." },
+        "boostExpiresEpochMs": { "type": "integer", "description": "Epoch milliseconds when 2x rune boost expires." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when save was created (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "displayName", "level", "xp", "gold", "echoEnergy",
+        "blueShards", "amberShards", "chests", "runeStones",
+        "powerLevel", "rangeLevel", "speedLevel", "luckLevel",
+        "currentWorldId", "unlockedWorlds",
+        "totalEchoes", "totalDiscoveries", "chestsOpened",
+        "forestDiscovered", "crystalDiscovered", "cityDiscovered", "infiniteDiscovered",
+        "claimedAchievements", "pendingIdleEnergy", "lastActiveEpochMs", "boostExpiresEpochMs",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProgress" },
+      "description": "Single player save document isolated strictly to its authenticated owner."
+    }
+  }
+}

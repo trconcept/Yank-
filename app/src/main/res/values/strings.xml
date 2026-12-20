@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Yankı</string>
+    <string name="tagline">Keşfet. Yankılan. Keşfet…</string>
+    <string name="subtitle_splash">Bir keşiften fazlası…</string>
+    <string name="sign_in_google">Google ile Giriş Yap</string>
+    <string name="sign_in_hint">İlerlemeni, kristallerini ve çevrimdışı kazançlarını buluta kaydet</string>
+    <string name="tab_upgrades">Geliştirmeler</string>
+    <string name="tab_inventory">Envanter</string>
+    <string name="tab_achievements">Başarımlar</string>
+    <string name="tab_idle">Üretim</string>
+    <string name="map_title">Harita</string>
+    <string name="btn_upgrade">Yükselt</string>
+    <string name="btn_close">Kapat</string>
+    <string name="btn_explore">Keşfet</string>
+    <string name="btn_claim">Ödül Al</string>
+    <string name="btn_collect_idle">Ödülleri Topla</string>
+    <string name="btn_sign_out">Çıkış Yap</string>
+    <string name="btn_resume">Devam Et</string>
+    <string name="cd_echo_button">Yankı dalgası gönder</string>
+    <string name="cd_menu_button">Duraklat ve menü</string>
+    <string name="cd_bag_button">Geliştirmeler, envanter ve başarımlar</string>
+    <string name="cd_map_button">Dünya haritası</string>
+    <string name="cd_idle_button">Üretim ve çevrimdışı kazanç</string>
+    <string name="cd_sound_toggle">Ses efektlerini aç veya kapat</string>
+    <string name="cd_hero_art">Yankı maceracı görseli</string>
+    <string name="cd_world_bg">Aktif dünya arka planı</string>
+    <string name="cd_level_badge">Kaşif seviyesi</string>
+    <string name="cd_gold_icon">Altın</string>
+    <string name="cd_energy_icon">Yankı Enerjisi</string>
+</resources>

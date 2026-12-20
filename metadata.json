@@ -1,0 +1,6 @@
+{
+  "name": "Yankı",
+  "description": "Yankı dalgalarıyla gizemli dünyaları keşfettiğin, gizli kristaller ve hazineler bulup dünyanı geliştirdiğin idle-keşif mobil oyunu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
